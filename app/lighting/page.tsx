@@ -7,9 +7,12 @@ import MobileMenu from '@/components/MobileMenu';
 import ThemeToggle from '@/components/ThemeToggle';
 import AnimatedCard from '@/components/AnimatedCard';
 import { useDevices } from '@/context/DeviceContext';
+import { getLightPhase } from '@/lib/light-phase';
 
 export default function LightingPage() {
-  const { intensity, setIntensity, lightPhase } = useDevices();
+   const { intensity, setIntensity } = useDevices();
+  const now = new Date();
+  const lightPhase = getLightPhase(now.getHours() + now.getMinutes() / 60);
   const [mounted, setMounted] = useState(false);
   const scheduleStart = 6;
   const scheduleEnd = 18.5; // 6.2: закат до 18:30
@@ -24,7 +27,7 @@ export default function LightingPage() {
     return Math.sin(progress * Math.PI) * intensity;
   };
 
-  const PhaseIcon = lightPhase.label === 'Ночь' ? Moon : Sun;
+  const PhaseIcon = lightPhase?.label === 'Ночь' ? Moon : Sun;
 
   return (
     <main className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex overflow-hidden font-sans">
@@ -55,7 +58,7 @@ export default function LightingPage() {
                 <div>
                   <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1">Текущий режим</h2>
                   <p className="text-sm text-[var(--text-muted)]">
-                    {mounted ? lightPhase.label : '—'} • Интенсивность {intensity}%
+                    {mounted ? lightPhase?.label : '—'} • Интенсивность {intensity}%
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

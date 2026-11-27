@@ -12,6 +12,7 @@ import SkeletonChart from '@/components/SkeletonChart';
 import StatusBadge from '@/components/StatusBadge';
 import { useDevices } from '@/context/DeviceContext';
 import type { Sample } from '@/lib/telemetry';
+import { getLightPhase } from '@/lib/light-phase';
 
 function downloadCsv(samples: Sample[]) {
   const rows = ['timestamp,temp_c,ph,co2_ppm', ...samples.map((s) => `${new Date(s.t).toISOString()},${s.temp},${s.ph},${s.co2}`)];
@@ -25,7 +26,9 @@ function downloadCsv(samples: Sample[]) {
 }
 
 export default function Home() {
-  const { samples, ready, getSensorValue, isHubOnline, lastUpdate, intensity, lightPhase } = useDevices();
+  const { samples, ready, getSensorValue, isHubOnline, lastUpdate, intensity } = useDevices();
+  const now = new Date();
+  const lightPhase = getLightPhase(now.getHours() + now.getMinutes() / 60);
 
   const chartData = samples.map((s) => ({
     label: new Date(s.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),

@@ -20,7 +20,7 @@ interface SensorRow {
   status: DeviceStatus;
   statusLabel: string;
   color: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   detail: string;
 }
 

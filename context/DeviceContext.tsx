@@ -21,7 +21,7 @@ export interface Device {
   status: DeviceStatus;
   statusLabel: string;
   lastSeen: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   rssi?: string;
   uptime?: string;
   nextCalibration?: string;
