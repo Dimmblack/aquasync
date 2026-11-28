@@ -93,7 +93,9 @@ export default function ClimatePage() {
                     <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6">
                       <div className="flex justify-between items-start mb-4">
                         <span className="text-[var(--text-muted)] text-sm font-medium">{sensor.label}</span>
-                        <Icon className="w-6 h-6 opacity-70 transition-opacity" style={{ color: sensor.color }} />
+                        <div style={{ color: sensor.color }}>
+  <Icon className="w-6 h-6 opacity-70 transition-opacity" />
+</div>
                       </div>
                       <SensorValue
                         value={isNoData ? null : sensor.value}

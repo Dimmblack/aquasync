@@ -132,13 +132,14 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
       const timeStr = new Date(now).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       if (newSample.temp >= 26.0 && !highTempAlerted.current) {
         highTempAlerted.current = true;
-        setAlerts(prev => [{
+        const tempAlert: AlertPayload = {
           id: `temp-${now}`,
           type: 'warning',
           title: 'Температура повышена',
           message: `${newSample.temp.toFixed(1)}°C — выше нормы (26.0)`,
           time: timeStr,
-        }, ...prev].slice(0, 5));
+        };
+        setAlerts(prev => [tempAlert, ...prev].slice(0, 5));
       } else if (newSample.temp < 25.5) {
         highTempAlerted.current = false;
       }
@@ -201,7 +202,6 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     ? new Date(samples[samples.length - 1].t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
     : '—';
 
-  // Подсчёт реальных статусов для Sidebar
   const totalDevices = devices.length;
   const connectedDevices = devices.filter(d => d.status === 'success').length;
   const hasErrors = devices.some(d => d.status === 'error');
