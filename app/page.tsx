@@ -10,9 +10,11 @@ import AlertManager from '@/components/AlertManager';
 import SkeletonCard from '@/components/SkeletonCard';
 import SkeletonChart from '@/components/SkeletonChart';
 import StatusBadge from '@/components/StatusBadge';
+import SensorValue from '@/components/SensorValue';
+import SourceBanner from '@/components/SourceBanner';
+import Watermark from '@/components/Watermark';
 import { useDevices } from '@/context/DeviceContext';
 import type { Sample } from '@/lib/telemetry';
-import { getLightPhase } from '@/lib/light-phase';
 
 function downloadCsv(samples: Sample[]) {
   const rows = ['timestamp,temp_c,ph,co2_ppm', ...samples.map((s) => `${new Date(s.t).toISOString()},${s.temp},${s.ph},${s.co2}`)];
@@ -26,9 +28,7 @@ function downloadCsv(samples: Sample[]) {
 }
 
 export default function Home() {
-  const { samples, ready, getSensorValue, isHubOnline, lastUpdate, intensity } = useDevices();
-  const now = new Date();
-  const lightPhase = getLightPhase(now.getHours() + now.getMinutes() / 60);
+  const { samples, ready, getSensorValue, isHubOnline, lastUpdate, intensity, lightPhase } = useDevices();
 
   const chartData = samples.map((s) => ({
     label: new Date(s.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
@@ -68,6 +68,8 @@ export default function Home() {
           </header>
 
           <div className="p-8 flex-1">
+            <SourceBanner />
+
             {!isHubOnline && (
               <div className="mb-6 bg-[var(--status-error)]/10 border border-[var(--status-error)]/30 rounded-xl p-4 flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 text-[var(--status-error)]" />
@@ -90,8 +92,16 @@ export default function Home() {
                       <span className="text-[var(--text-muted)] text-sm font-medium">Температура</span>
                       <Thermometer className="w-6 h-6 text-[var(--accent-warm)] opacity-80" />
                     </div>
-                    <h3 className="text-3xl font-bold mb-1 text-[var(--text-primary)] transition-all">{temp !== null ? `${temp}°C` : '—'}</h3>
-                    {tempSensor && <StatusBadge status={tempSensor.status} label={tempSensor.statusLabel} size="sm" />}
+                    <SensorValue
+                      value={temp}
+                      unit="°C"
+                      state={temp !== null ? 'ok' : 'nodata'}
+                      size="hero"
+                      className="mb-2"
+                    />
+                    {tempSensor && (
+                      <StatusBadge status={tempSensor.status} label={tempSensor.statusLabel} size="sm" />
+                    )}
                   </div>
                 </AnimatedCard>
 
@@ -101,8 +111,16 @@ export default function Home() {
                       <span className="text-[var(--text-muted)] text-sm font-medium">Уровень pH</span>
                       <TestTube className="w-6 h-6 text-[var(--accent-blue)] opacity-80" />
                     </div>
-                    <h3 className="text-3xl font-bold mb-1 text-[var(--text-primary)] transition-all">{ph !== null ? ph : '—'}</h3>
-                    {phSensor && <StatusBadge status={phSensor.status} label={phSensor.statusLabel} size="sm" />}
+                    <SensorValue
+                      value={ph}
+                      unit=""
+                      state={ph !== null ? 'ok' : 'nodata'}
+                      size="hero"
+                      className="mb-2"
+                    />
+                    {phSensor && (
+                      <StatusBadge status={phSensor.status} label={phSensor.statusLabel} size="sm" />
+                    )}
                   </div>
                 </AnimatedCard>
 
@@ -112,10 +130,16 @@ export default function Home() {
                       <span className="text-[var(--text-muted)] text-sm font-medium">Уровень CO₂</span>
                       <Wind className="w-6 h-6 text-[var(--accent-green)] opacity-80" />
                     </div>
-                    <h3 className="text-3xl font-bold mb-1 text-[var(--text-primary)] transition-all">
-                      {co2 !== null ? `${co2} ppm` : '—'}
-                    </h3>
-                    {co2Sensor && <StatusBadge status={co2Sensor.status} label={co2Sensor.statusLabel} size="sm" />}
+                    <SensorValue
+                      value={co2}
+                      unit="ppm"
+                      state={co2 !== null ? 'ok' : 'nodata'}
+                      size="hero"
+                      className="mb-2"
+                    />
+                    {co2Sensor && (
+                      <StatusBadge status={co2Sensor.status} label={co2Sensor.statusLabel} size="sm" />
+                    )}
                   </div>
                 </AnimatedCard>
 
@@ -125,7 +149,13 @@ export default function Home() {
                       <span className="text-[var(--text-muted)] text-sm font-medium">Освещение</span>
                       <Sun className="w-6 h-6 text-[var(--accent-warm)] opacity-80" />
                     </div>
-                    <h3 className="text-3xl font-bold mb-1 text-[var(--text-primary)]">{intensity}%</h3>
+                    <SensorValue
+                      value={intensity}
+                      unit="%"
+                      state="ok"
+                      size="hero"
+                      className="mb-2"
+                    />
                     <p className="text-xs mt-2" style={{ color: lightPhase.color }}>
                       {lightPhase.label === 'Ночь' ? 'Ночной спектр' : `Режим: ${lightPhase.label}`}
                     </p>
@@ -138,7 +168,7 @@ export default function Home() {
               <SkeletonChart />
             ) : (
               <AnimatedCard delay={0.5}>
-                <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6">
+                <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6 relative">
                   <div className="flex justify-between items-center mb-4">
                     <div>
                       <h3 className="font-semibold text-[var(--text-primary)] text-lg">История температуры</h3>
@@ -165,6 +195,7 @@ export default function Home() {
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
+                  <Watermark />
                 </div>
               </AnimatedCard>
             )}

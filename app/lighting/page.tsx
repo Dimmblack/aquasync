@@ -6,16 +6,14 @@ import Sidebar from '@/components/Sidebar';
 import MobileMenu from '@/components/MobileMenu';
 import ThemeToggle from '@/components/ThemeToggle';
 import AnimatedCard from '@/components/AnimatedCard';
+import SourceBanner from '@/components/SourceBanner';
 import { useDevices } from '@/context/DeviceContext';
-import { getLightPhase } from '@/lib/light-phase';
 
 export default function LightingPage() {
-   const { intensity, setIntensity } = useDevices();
-  const now = new Date();
-  const lightPhase = getLightPhase(now.getHours() + now.getMinutes() / 60);
+  const { intensity, setIntensity, lightPhase } = useDevices();
   const [mounted, setMounted] = useState(false);
   const scheduleStart = 6;
-  const scheduleEnd = 18.5; // 6.2: закат до 18:30
+  const scheduleEnd = 18.5;
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -52,26 +50,28 @@ export default function LightingPage() {
         </header>
 
         <div className="p-8 flex-1">
+          <SourceBanner />
+
           <AnimatedCard delay={0.1}>
             <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6 mb-8">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1">Текущий режим</h2>
                   <p className="text-sm text-[var(--text-muted)]">
-                    {mounted ? lightPhase?.label : '—'} • Интенсивность {intensity}%
+                    {mounted && lightPhase ? lightPhase.label : '—'} • Интенсивность {intensity}%
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full animate-pulse" style={{ backgroundColor: lightPhase.color }}></div>
-                  <span className="text-sm font-medium" style={{ color: lightPhase.color }}>Активно</span>
+                  <div className="w-3 h-3 rounded-full animate-pulse" style={{ backgroundColor: lightPhase?.color || 'var(--text-dim)' }}></div>
+                  <span className="text-sm font-medium" style={{ color: lightPhase?.color || 'var(--text-dim)' }}>Активно</span>
                 </div>
               </div>
               <div className="h-32 bg-[var(--bg-primary)] rounded-xl border border-[var(--border)] p-4 relative overflow-hidden">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
-                    <PhaseIcon className="w-12 h-12 mx-auto mb-2" style={{ color: lightPhase.color }} />
+                    <PhaseIcon className="w-12 h-12 mx-auto mb-2" style={{ color: lightPhase?.color || 'var(--text-dim)' }} />
                     <p className="text-sm text-[var(--text-muted)]">
-                      {mounted ? lightPhase.label : '—'} • {intensity}% • 6500K
+                      {mounted && lightPhase ? lightPhase.label : '—'} • {intensity}% • 6500K
                     </p>
                   </div>
                 </div>

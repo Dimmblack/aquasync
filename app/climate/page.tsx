@@ -9,6 +9,9 @@ import AnimatedCard from '@/components/AnimatedCard';
 import SkeletonCard from '@/components/SkeletonCard';
 import SkeletonChart from '@/components/SkeletonChart';
 import StatusBadge from '@/components/StatusBadge';
+import SensorValue from '@/components/SensorValue';
+import SourceBanner from '@/components/SourceBanner';
+import Watermark from '@/components/Watermark';
 import { useDevices } from '@/context/DeviceContext';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { DeviceStatus } from '@/lib/device-types';
@@ -20,7 +23,7 @@ interface SensorRow {
   status: DeviceStatus;
   statusLabel: string;
   color: string;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  icon: React.ComponentType<{ className?: string }>;
   detail: string;
 }
 
@@ -75,12 +78,16 @@ export default function ClimatePage() {
         </header>
 
         <div className="p-8 flex-1">
+          <SourceBanner />
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {loading ? (
               <><SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard /></>
             ) : (
               sensors.map((sensor, index) => {
                 const Icon = sensor.icon;
+                const isDerived = sensor.label.includes('CO₂');
+                const isNoData = sensor.value === '—';
                 return (
                   <AnimatedCard key={sensor.label} delay={0.1 + index * 0.1}>
                     <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6">
@@ -88,9 +95,13 @@ export default function ClimatePage() {
                         <span className="text-[var(--text-muted)] text-sm font-medium">{sensor.label}</span>
                         <Icon className="w-6 h-6 opacity-70 transition-opacity" style={{ color: sensor.color }} />
                       </div>
-                      <h3 className="text-3xl font-bold mb-2 text-[var(--text-primary)]">
-                        {sensor.value}{sensor.unit && <span className="text-lg text-[var(--text-muted)] ml-1">{sensor.unit}</span>}
-                      </h3>
+                      <SensorValue
+                        value={isNoData ? null : sensor.value}
+                        unit={sensor.unit}
+                        state={isNoData ? 'nodata' : isDerived ? 'derived' : 'ok'}
+                        size="card"
+                        className="mb-2"
+                      />
                       <StatusBadge status={sensor.status} label={sensor.statusLabel} size="sm" />
                       <p className="text-xs text-[var(--text-dim)] mt-2">{sensor.detail}</p>
                     </div>
@@ -104,7 +115,7 @@ export default function ClimatePage() {
             <SkeletonChart />
           ) : (
             <AnimatedCard delay={0.7}>
-              <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6 mb-8">
+              <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl p-6 mb-8 relative">
                 <div className="flex justify-between items-center mb-2">
                   <div>
                     <h3 className="font-semibold text-[var(--text-primary)] text-lg">История температуры</h3>
@@ -133,6 +144,7 @@ export default function ClimatePage() {
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
+                <Watermark />
               </div>
             </AnimatedCard>
           )}

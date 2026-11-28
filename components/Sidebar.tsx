@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Leaf, Lightbulb, Thermometer, Settings, Sliders, Monitor } from 'lucide-react';
+import { Leaf, Lightbulb, Thermometer, Settings, Sliders, Monitor, AlertCircle, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useDevices } from '@/context/DeviceContext';
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { totalDevices, connectedDevices, systemStatus, systemStatusLabel } = useDevices();
 
   const menuItems = [
     { href: '/', label: 'Дашборд', icon: Leaf },
@@ -15,6 +17,14 @@ export default function Sidebar() {
     { href: '/automation', label: 'Автоматизация', icon: Settings },
     { href: '/settings', label: 'Настройки', icon: Sliders },
   ];
+
+  const statusConfig = {
+    ok: { icon: CheckCircle, color: 'var(--status-success)' },
+    warning: { icon: AlertTriangle, color: 'var(--status-warning)' },
+    error: { icon: AlertCircle, color: 'var(--status-error)' },
+  };
+  const config = statusConfig[systemStatus];
+  const StatusIcon = config.icon;
 
   return (
     <aside className="w-64 border-r border-[var(--border)] p-6 flex-col justify-between hidden md:flex bg-[var(--bg-secondary)]">
@@ -49,11 +59,13 @@ export default function Sidebar() {
       </div>
 
       <div className="bg-[var(--bg-tertiary)] p-4 rounded-xl border border-[var(--border)]">
-        <p className="text-sm font-medium text-[var(--accent)] mb-2">Статус системы</p>
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-[var(--accent)] rounded-full"></div>
-          <span className="text-xs text-[var(--accent)] font-medium">Экосистема стабильна</span>
+        <div className="flex items-center gap-2 mb-2">
+          <StatusIcon className="w-4 h-4" style={{ color: config.color }} />
+          <p className="text-sm font-medium" style={{ color: config.color }}>{systemStatusLabel}</p>
         </div>
+        <p className="text-xs text-[var(--text-muted)]">
+          {totalDevices} в конфигурации · {connectedDevices} подключено
+        </p>
       </div>
     </aside>
   );

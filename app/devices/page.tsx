@@ -10,6 +10,8 @@ import MobileMenu from '@/components/MobileMenu';
 import ThemeToggle from '@/components/ThemeToggle';
 import AnimatedCard from '@/components/AnimatedCard';
 import StatusBadge from '@/components/StatusBadge';
+import SensorValue from '@/components/SensorValue';
+import SourceBanner from '@/components/SourceBanner';
 import DeviceDrawer from '@/components/DeviceDrawer';
 import AddDeviceModal from '@/components/AddDeviceModal';
 import { useDevices } from '@/context/DeviceContext';
@@ -24,7 +26,6 @@ export default function DevicesPage() {
 
   const filtered = filter === 'all' ? devices : devices.filter(d => d.status === filter);
 
-  // 3.3: онлайн = success | warning | info
   const online = devices.filter(d => ['success', 'warning', 'info'].includes(d.status)).length;
   const offlineCount = devices.filter(d => d.status === 'offline').length;
 
@@ -36,7 +37,6 @@ export default function DevicesPage() {
     { key: 'offline' as const, label: 'Нет связи', count: devices.filter(d => d.status === 'offline').length },
   ];
 
-  // 3.4: графики из samples контекста
   const buildChartData = (device: Device) => {
     if (!samples.length) return [];
     return samples.map(s => {
@@ -57,7 +57,6 @@ export default function DevicesPage() {
     });
   };
 
-  // 3.5, 3.6: единая временная линия журналов
   const buildEvents = (device: Device) => {
     const eventsMap: Record<number, Array<{ time: string; type: 'info' | 'warning' | 'error' | 'success'; message: string }>> = {
       1: [
@@ -119,7 +118,7 @@ export default function DevicesPage() {
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">Оборудование</h1>
             <p className="text-xs text-[var(--text-dim)] mt-0.5">
-              {devices.length} устройств · {online} онлайн · {offlineCount} нет связи
+              {devices.length} в конфигурации · {devices.filter(d => d.status === 'success').length} подключено
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -135,6 +134,8 @@ export default function DevicesPage() {
         </header>
 
         <div className="p-4 sm:p-8 flex-1">
+          <SourceBanner />
+
           <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
             {filters.map(f => (
               <button
@@ -191,6 +192,8 @@ export default function DevicesPage() {
                   {filtered.map((device) => {
                     const Icon = device.icon;
                     const isOffline = device.status === 'offline';
+                    const isNoData = device.currentValue === '—';
+                    const isDerived = device.name.includes('CO₂');
                     return (
                       <div
                         key={device.id}
@@ -223,8 +226,13 @@ export default function DevicesPage() {
                         <div className="hidden md:block col-span-2 text-sm text-[var(--text-muted)]">{device.type}</div>
                         <div className="hidden md:block col-span-2"><StatusBadge status={device.status} label={device.statusLabel} size="sm" /></div>
                         <div className="hidden md:block col-span-2">
-                          <p className="text-sm text-[var(--text-muted)]">{device.lastSeen}</p>
-                          <p className="text-xs text-[var(--text-dim)]">{device.connection}</p>
+                          <SensorValue
+                            value={isNoData ? null : device.currentValue}
+                            unit={device.valueUnit}
+                            state={isNoData ? 'nodata' : isDerived ? 'derived' : 'ok'}
+                            size="list"
+                          />
+                          <p className="text-xs text-[var(--text-dim)] mt-1">{device.lastSeen}</p>
                         </div>
                         <div className="hidden md:block col-span-1 text-sm text-[var(--text-muted)]">{device.power}</div>
                         <div className="hidden md:block col-span-1 flex justify-end">
