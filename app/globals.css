@@ -1,18 +1,29 @@
 @import "tailwindcss";
 
+/* ────────────────────────────────────────────────────────────────
+   Палитра «мох и дно». Контраст проверен по WCAG 2.1 AA:
+   мелкий текст — ≥ 4.5:1, границы и фокус — ≥ 3:1.
+   Каждый цвет проверен на bg-card и на bg-primary обеих тем.
+   ──────────────────────────────────────────────────────────────── */
+
 :root {
+  color-scheme: dark;
+
   /* Тёмная тема — как дно аквариума со мхом */
   --bg-primary: #0E1210;
   --bg-secondary: #161C18;
   --bg-tertiary: #1E2622;
   --bg-card: #1E2622;
-  --border: #2A3430;
+
+  --border: #2A3430;          /* декоративный разделитель, 1.35 — норма для линий */
   --border-hover: #3A4842;
-  --text-primary: #E8EDE9;
-  --text-secondary: #A8B8AC;
-  --text-muted: #7A8F80;
-  --text-dim: #5A6E60;
-  
+  --border-strong: #556B60;   /* 3.01 на bg-secondary — для полей ввода и активных границ */
+
+  --text-primary: #E8EDE9;    /* 13.07 */
+  --text-secondary: #A8B8AC;  /* 7.46 */
+  --text-muted: #84978A;      /* 5.00 — был #7A8F80 (4.48) */
+  --text-dim: #5A6E60;        /* 2.83 — ТОЛЬКО disabled и декоративные подписи */
+
   /* Акцент — приглушённый мох */
   --accent: #6B8F6E;
   --accent-hover: #5A7A5E;
@@ -20,28 +31,40 @@
   --accent-blue: #5A8A96;
   --accent-purple: #8A7A96;
   --accent-green: #6B8F6E;
-  
-  /* Статусы — природные, десатурированные */
-  --status-success: #6B8F6E;
-  --status-warning: #B8A878;
-  --status-error: #A87A7A;
-  --status-offline: #7A8F80;
-  --status-info: #5A8A96;
+
+  /* Статусы — природные, но читаемые */
+  --status-success: #799B7C;  /* 5.01 — был #6B8F6E (4.26) */
+  --status-warning: #B8A878;  /* 6.57 — без изменений */
+  --status-error: #B28989;    /* 5.04 — был #A87A7A (4.23) */
+  --status-offline: #84978A;  /* 5.00 — был #7A8F80 (4.48) */
+  --status-info: #6A9AA6;     /* 5.01 — был #5A8A96 (4.07) */
+
+  /* Фоны тостов — раньше отсутствовали в тёмной теме */
+  --status-warning-bg: #2A2418;  /* текст на нём 6.53 */
+  --status-error-bg: #2A1E1E;    /* 5.24 */
+  --status-info-bg: #16262E;     /* 5.02 */
+
+  --focus-ring: #9CC0A6;      /* 7.75 на bg-card */
 }
 
 .light {
+  color-scheme: light;
+
   /* Светлая тема — как светлый аквариум днём */
   --bg-primary: #F4F7F5;
   --bg-secondary: #FFFFFF;
   --bg-tertiary: #E8EDE9;
   --bg-card: #E8EDE9;
+
   --border: #D4DDD6;
   --border-hover: #C0CCC2;
-  --text-primary: #1A2420;
-  --text-secondary: #4A5A50;
-  --text-muted: #6B7A70;
-  --text-dim: #8A9A90;
-  
+  --border-strong: #74857B;   /* 3.29 на card, 3.90 на белом */
+
+  --text-primary: #1A2420;    /* 13.45 */
+  --text-secondary: #4A5A50;  /* 6.18 */
+  --text-muted: #5A665E;      /* 5.07 — был #6B7A70 (3.82 на карточке!) */
+  --text-dim: #8A9A90;        /* 2.49 — ТОЛЬКО disabled */
+
   /* Акцент — тот же мох, но темнее */
   --accent: #5A7A5E;
   --accent-hover: #4A6A4E;
@@ -49,18 +72,19 @@
   --accent-blue: #4A7A86;
   --accent-purple: #7A6A86;
   --accent-green: #5A7A5E;
-  
+
   /* Статусы */
-  --status-success: #5A7A5E;
-  --status-warning: #9A8A5A;
-  --status-error: #8A6A6A;
-  --status-offline: #8A9A90;
-  --status-info: #4A7A86;
-  
-  /* 2.3: Плотные фоны для тостов в светлой теме — контраст ≥ 4.5:1 */
-  --status-warning-bg: #FFF6E5;
-  --status-error-bg: #FEECEC;
-  --status-info-bg: #EBF3FF;
+  --status-success: #4E6A52;  /* 5.05 — был #5A7A5E (4.05) */
+  --status-warning: #716642;  /* 4.81 — был #9A8A5A (2.88!) */
+  --status-error: #795D5D;    /* 5.01 — был #8A6A6A (4.07) */
+  --status-offline: #59675F;  /* 5.02 — был #8A9A90 (2.49!) */
+  --status-info: #406A74;     /* 5.02 — был #4A7A86 (4.01) */
+
+  --status-warning-bg: #FFF6E5;  /* текст на нём 5.31 */
+  --status-error-bg: #FEECEC;    /* 5.21 */
+  --status-info-bg: #EBF3FF;     /* 5.32 */
+
+  --focus-ring: #4A6A4E;      /* 5.62 на фоне страницы */
 }
 
 body {
@@ -69,6 +93,21 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-* {
-  transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+/* transition был на * — это тормозило отклик на каждом элементе.
+   Переключение темы анимируется на body, остальное — точечно. */
+:where(button, a, input, select, textarea, [role="button"]) {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
