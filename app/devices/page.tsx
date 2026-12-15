@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Cpu, Thermometer, TestTube, Droplets, Wind, Lightbulb,
-  Waves, FlaskConical, Plus, Search, MoreHorizontal, Inbox X
+  Waves, FlaskConical, Plus, Search, MoreHorizontal, Inbox, X
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import MobileMenu from '@/components/MobileMenu';
