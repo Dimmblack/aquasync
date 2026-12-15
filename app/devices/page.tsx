@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Cpu, Thermometer, TestTube, Droplets, Wind, Lightbulb,
-  Waves, FlaskConical, Plus, Search, MoreHorizontal, Inbox
+  Waves, FlaskConical, Plus, Search, MoreHorizontal, Inbox X
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import MobileMenu from '@/components/MobileMenu';
@@ -23,8 +23,13 @@ export default function DevicesPage() {
   const [filter, setFilter] = useState<'all' | DeviceStatus>('all');
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [query, setQuery] = useState('');
 
-  const filtered = filter === 'all' ? devices : devices.filter(d => d.status === filter);
+  const byStatus = filter === 'all' ? devices : devices.filter(d => d.status === filter);
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? byStatus.filter(d => `${d.name} ${d.model} ${d.serial} ${d.type}`.toLowerCase().includes(q))
+    : byStatus;
 
   const filters = [
     { key: 'all' as const, label: 'Все', count: devices.length },
@@ -149,10 +154,26 @@ export default function DevicesPage() {
               </button>
             ))}
             <div className="ml-auto flex items-center gap-2 shrink-0">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors">
-                <Search className="w-4 h-4" />
-                <span className="hidden sm:inline">Поиск</span>
-              </button>
+              <div className="relative flex items-center">
+                <Search className="w-4 h-4 absolute left-3 text-[var(--text-dim)] pointer-events-none" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder="Поиск"
+                  aria-label="Поиск устройств по названию, модели или серийному номеру"
+                  className="w-32 sm:w-56 pl-9 pr-8 py-2 rounded-lg text-sm bg-[var(--bg-secondary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border)] hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                />
+                {query && (
+                  <button
+                    onClick={() => setQuery('')}
+                    aria-label="Очистить поиск"
+                    className="absolute right-2 w-5 h-5 rounded flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
               <button
                 onClick={() => setShowAddModal(true)}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[var(--accent)] text-white hover:bg-[var(--accent)]/90 transition-colors"
@@ -169,8 +190,8 @@ export default function DevicesPage() {
                 <div className="w-16 h-16 rounded-full bg-[var(--bg-card)] flex items-center justify-center mx-auto mb-4">
                   <Inbox className="w-8 h-8 text-[var(--text-dim)]" />
                 </div>
-                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">Нет устройств с таким статусом</h3>
-                <p className="text-sm text-[var(--text-muted)] mb-6">Попробуйте изменить фильтр или добавьте новое устройство</p>
+                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{q ? 'Ничего не найдено' : 'Нет устройств с таким статусом'}</h3>
+                <p className="text-sm text-[var(--text-muted)] mb-6">{q ? `По запросу «${query.trim()}» ничего нет. Измените запрос или фильтр.` : 'Попробуйте изменить фильтр или добавьте новое устройство'}</p>
                 <button onClick={() => setShowAddModal(true)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--accent)] text-white hover:bg-[var(--accent)]/90 transition-colors">
                   <Plus className="w-4 h-4" />Добавить устройство
                 </button>
@@ -194,8 +215,13 @@ export default function DevicesPage() {
                     return (
                       <div
                         key={device.id}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setSelectedDevice(device)}
-                        className={`grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-4 sm:px-6 py-4 items-center transition-colors hover:bg-[var(--bg-tertiary)]/50 cursor-pointer group ${isOffline ? 'opacity-60' : ''}`}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDevice(device); }
+                        }}
+                        className={`grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-4 sm:px-6 py-4 items-center transition-colors hover:bg-[var(--bg-tertiary)]/50 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${isOffline ? 'opacity-60' : ''}`}
                       >
                         <div className="col-span-4 flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
