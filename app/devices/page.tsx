@@ -26,8 +26,6 @@ export default function DevicesPage() {
 
   const filtered = filter === 'all' ? devices : devices.filter(d => d.status === filter);
 
-    { key: 'success' as const, label: 'В норме', count: devices.filter(d => d.status === 'success').length },
-
   const filters = [
     { key: 'all' as const, label: 'Все', count: devices.length },
     { key: 'success' as const, label: 'Онлайн', count: devices.filter(d => d.status === 'success').length },
