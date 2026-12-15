@@ -139,7 +139,7 @@ export default function ClimatePage() {
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                      <XAxis dataKey="label" ticks={['00:00', '06:00', '12:00', '18:00', '23:00']} stroke="var(--text-dim)" fontSize={12} tickLine={false} axisLine={false} dy={10} />
+                      <XAxis dataKey="label" minTickGap={56} stroke="var(--text-dim)" fontSize={12} tickLine={false} axisLine={false} dy={10} />
                       <YAxis stroke="var(--text-dim)" fontSize={12} tickLine={false} axisLine={false} domain={['dataMin - 0.5', 'dataMax + 0.5']} tickFormatter={(v: number) => v.toFixed(1)} />
                       <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }} labelStyle={{ color: 'var(--text-primary)', fontWeight: 'bold', marginBottom: '4px' }} itemStyle={{ color: 'var(--accent)' }} cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
                       <Area type="monotone" dataKey="temp" stroke="var(--accent)" strokeWidth={2.5} fill="url(#colorTemp)" activeDot={{ r: 5, fill: 'var(--text-primary)', stroke: 'var(--accent)', strokeWidth: 2 }} />

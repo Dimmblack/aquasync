@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { X, RefreshCw, Edit3, Unlink, Activity } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import StatusBadge from './StatusBadge';
@@ -39,6 +40,17 @@ interface DeviceDrawerProps {
 
 export default function DeviceDrawer({ device, onClose }: DeviceDrawerProps) {
   const Icon = device.icon;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
 
   return (
     <>
@@ -97,7 +109,7 @@ export default function DeviceDrawer({ device, onClose }: DeviceDrawerProps) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="time" ticks={['00:00', '06:00', '12:00', '18:00']} stroke="var(--text-dim)" fontSize={11} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="time" minTickGap={56} stroke="var(--text-dim)" fontSize={11} tickLine={false} axisLine={false} />
                   <YAxis stroke="var(--text-dim)" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px' }} labelStyle={{ color: 'var(--text-primary)', marginBottom: '4px' }} itemStyle={{ color: 'var(--accent)' }} />
                   <Area type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} fill={`url(#gradient-${device.id})`} />

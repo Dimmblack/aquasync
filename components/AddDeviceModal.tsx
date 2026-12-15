@@ -42,6 +42,19 @@ export default function AddDeviceModal({ onClose }: AddDeviceModalProps) {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  const nextDisabled = step === 'scan' ? scanning || discovered.length === 0 : step === 'found' && !selectedDevice;
+
   const handleNext = () => {
     if (step === 'scan') setStep('found');
     else if (step === 'found' && selectedDevice) setStep('configure');
@@ -235,9 +248,9 @@ export default function AddDeviceModal({ onClose }: AddDeviceModalProps) {
               </button>
               <button
                 onClick={handleNext}
-                disabled={step === 'found' && !selectedDevice}
+                disabled={nextDisabled}
                 className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  step === 'found' && !selectedDevice
+                  nextDisabled
                     ? 'bg-[var(--border)] text-[var(--text-dim)] cursor-not-allowed'
                     : 'bg-[var(--accent)] text-white hover:bg-[var(--accent)]/90'
                 }`}
