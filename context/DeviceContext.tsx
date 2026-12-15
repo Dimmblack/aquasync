@@ -19,6 +19,7 @@ interface AlertPayload {
 interface DeviceContextType {
   devices: Device[];
   getDevice: (id: number) => Device | undefined;
+  addDevice: (device: Omit<Device, 'id'>) => void;
   getSensorValue: (type: string) => { value: string; status: DeviceStatus; statusLabel: string } | null;
   isHubOnline: boolean;
   lastUpdate: string;
@@ -196,6 +197,13 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     ));
   }, [intensity]);
 
+  const addDevice = (device: Omit<Device, 'id'>) => {
+    setDevices(prev => {
+      const nextId = prev.reduce((max, d) => Math.max(max, d.id), 0) + 1;
+      return [...prev, { ...device, id: nextId }];
+    });
+  };
+
   const hub = devices.find(d => d.id === 1);
   const isHubOnline = hub?.status === 'success';
   const lastUpdate = samples.length > 0
@@ -232,7 +240,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
 
   return (
     <DeviceContext.Provider value={{
-      devices, getDevice, getSensorValue, isHubOnline, lastUpdate,
+      devices, getDevice, addDevice, getSensorValue, isHubOnline, lastUpdate,
       samples, ready, intensity, setIntensity, alerts,
       lightPhase: getLightPhase(),
       totalDevices, connectedDevices, systemStatus, systemStatusLabel,

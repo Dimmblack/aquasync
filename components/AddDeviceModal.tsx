@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Scan, Check, ArrowRight, ArrowLeft, Wifi, ChevronRight } from 'lucide-react';
+import { X, Scan, Check, ArrowRight, ArrowLeft, Wifi, ChevronRight, Thermometer, TestTube, Droplets, Waves } from 'lucide-react';
+import { useDevices } from '@/context/DeviceContext';
+import type { DeviceStatus } from '@/lib/device-types';
 
 interface AddDeviceModalProps {
   onClose: () => void;
@@ -15,16 +17,19 @@ interface DiscoveredDevice {
   type: string;
   rssi: number;
   serial: string;
+  icon: React.ComponentType<{ className?: string }>;
+  valueUnit: string;
 }
 
 const mockDevices: DiscoveredDevice[] = [
-  { id: '1', name: 'AS-TS1 (DS18B20)', type: 'Термощуп', rssi: -45, serial: 'AST1-2411-0099' },
-  { id: '2', name: 'AS-PH2', type: 'pH-зонд', rssi: -62, serial: 'ASPH-2411-0051' },
-  { id: '3', name: 'AS-EC1', type: 'EC/TDS датчик', rssi: -71, serial: 'ASEC-2411-0018' },
-  { id: '4', name: 'AS-WL1', type: 'Датчик протечки', rssi: -58, serial: 'ASWL-2411-0009' },
+  { id: '1', name: 'AS-TS1 (DS18B20)', type: 'Термощуп', rssi: -45, serial: 'AST1-2411-0099', icon: Thermometer, valueUnit: '°C' },
+  { id: '2', name: 'AS-PH2', type: 'pH-зонд', rssi: -62, serial: 'ASPH-2411-0051', icon: TestTube, valueUnit: 'pH' },
+  { id: '3', name: 'AS-EC1', type: 'EC/TDS датчик', rssi: -71, serial: 'ASEC-2411-0018', icon: Droplets, valueUnit: 'ppm' },
+  { id: '4', name: 'AS-WL1', type: 'Датчик протечки', rssi: -58, serial: 'ASWL-2411-0009', icon: Waves, valueUnit: '' },
 ];
 
 export default function AddDeviceModal({ onClose }: AddDeviceModalProps) {
+  const { addDevice } = useDevices();
   const [step, setStep] = useState<Step>('scan');
   const [scanning, setScanning] = useState(true);
   const [discovered, setDiscovered] = useState<DiscoveredDevice[]>([]);
@@ -58,7 +63,23 @@ export default function AddDeviceModal({ onClose }: AddDeviceModalProps) {
   const handleNext = () => {
     if (step === 'scan') setStep('found');
     else if (step === 'found' && selectedDevice) setStep('configure');
-    else if (step === 'configure') {
+    else if (step === 'configure' && selectedDevice) {
+      addDevice({
+        name: deviceName.trim() || selectedDevice.type,
+        model: selectedDevice.name,
+        serial: selectedDevice.serial,
+        firmware: '1.0.0',
+        type: selectedDevice.type,
+        connection: `Wi-Fi ${selectedDevice.rssi} dBm`,
+        power: '⚡ сеть',
+        status: 'success' as DeviceStatus,
+        statusLabel: 'Онлайн',
+        lastSeen: 'только что',
+        icon: selectedDevice.icon,
+        rssi: `${selectedDevice.rssi} dBm`,
+        currentValue: '—',
+        valueUnit: selectedDevice.valueUnit,
+      });
       setDone(true);
       setTimeout(() => onClose(), 1500);
     }
