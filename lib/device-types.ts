@@ -18,4 +18,5 @@ export interface Device {
   nextCalibration?: string;
   currentValue: string;
   valueUnit: string;
+  added?: boolean;
 }

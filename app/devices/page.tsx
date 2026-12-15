@@ -285,7 +285,7 @@ export default function DevicesPage() {
                               >
                                 <ChevronRight className="w-4 h-4" />
                               </button>
-                              {device.id !== 1 && (
+                              {device.added && (
                                 <button
                                   onClick={(e) => { e.stopPropagation(); setConfirmId(device.id); }}
                                   aria-label={`Удалить устройство: ${device.name}`}

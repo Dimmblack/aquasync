@@ -201,13 +201,12 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
   const addDevice = (device: Omit<Device, 'id'>) => {
     setDevices(prev => {
       const nextId = prev.reduce((max, d) => Math.max(max, d.id), 0) + 1;
-      return [...prev, { ...device, id: nextId }];
+      return [...prev, { ...device, id: nextId, added: true }];
     });
   };
 
   const removeDevice = (id: number) => {
-    if (id === 1) return;
-    setDevices(prev => prev.filter(d => d.id !== id));
+    setDevices(prev => prev.filter(d => !(d.id === id && d.added)));
   };
 
   const hub = devices.find(d => d.id === 1);
