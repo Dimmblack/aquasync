@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Cpu, Thermometer, TestTube, Droplets, Wind, Lightbulb,
-  Waves, FlaskConical, Plus, Search, MoreHorizontal, Inbox, X
+  Waves, FlaskConical, Plus, Search, Inbox, X, ChevronRight, Trash2
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import MobileMenu from '@/components/MobileMenu';
@@ -19,11 +19,12 @@ import type { Device, DeviceStatus } from '@/lib/device-types';
 import { User } from 'lucide-react';
 
 export default function DevicesPage() {
-  const { devices, samples } = useDevices();
+  const { devices, removeDevice, samples } = useDevices();
   const [filter, setFilter] = useState<'all' | DeviceStatus>('all');
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [query, setQuery] = useState('');
+  const [confirmId, setConfirmId] = useState<number | null>(null);
 
   const byStatus = filter === 'all' ? devices : devices.filter(d => d.status === filter);
   const q = query.trim().toLowerCase();
@@ -258,10 +259,43 @@ export default function DevicesPage() {
                           <p className="text-xs text-[var(--text-dim)] mt-1">{device.lastSeen}</p>
                         </div>
                         <div className="hidden md:block col-span-1 text-sm text-[var(--text-muted)]">{device.power}</div>
-                        <div className="hidden md:block col-span-1 flex justify-end">
-                          <button className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors opacity-0 group-hover:opacity-100">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </button>
+                        <div className="hidden md:flex col-span-1 items-center justify-end gap-1">
+                          {confirmId === device.id ? (
+                            <>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); removeDevice(device.id); setConfirmId(null); }}
+                                className="px-2.5 h-8 rounded-lg text-xs font-medium bg-[var(--status-error)] text-white hover:opacity-90 transition-opacity"
+                              >
+                                Удалить
+                              </button>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); setConfirmId(null); }}
+                                aria-label="Отменить удаление"
+                                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); setSelectedDevice(device); }}
+                                aria-label={`Открыть карточку: ${device.name}`}
+                                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
+                              {device.id !== 1 && (
+                                <button
+                                  onClick={(e) => { e.stopPropagation(); setConfirmId(device.id); }}
+                                  aria-label={`Удалить устройство: ${device.name}`}
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </>
+                          )}
                         </div>
                       </div>
                     );

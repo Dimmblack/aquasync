@@ -20,6 +20,7 @@ interface DeviceContextType {
   devices: Device[];
   getDevice: (id: number) => Device | undefined;
   addDevice: (device: Omit<Device, 'id'>) => void;
+  removeDevice: (id: number) => void;
   getSensorValue: (type: string) => { value: string; status: DeviceStatus; statusLabel: string } | null;
   isHubOnline: boolean;
   lastUpdate: string;
@@ -204,6 +205,11 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const removeDevice = (id: number) => {
+    if (id === 1) return;
+    setDevices(prev => prev.filter(d => d.id !== id));
+  };
+
   const hub = devices.find(d => d.id === 1);
   const isHubOnline = hub?.status === 'success';
   const lastUpdate = samples.length > 0
@@ -240,7 +246,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
 
   return (
     <DeviceContext.Provider value={{
-      devices, getDevice, addDevice, getSensorValue, isHubOnline, lastUpdate,
+      devices, getDevice, addDevice, removeDevice, getSensorValue, isHubOnline, lastUpdate,
       samples, ready, intensity, setIntensity, alerts,
       lightPhase: getLightPhase(),
       totalDevices, connectedDevices, systemStatus, systemStatusLabel,
