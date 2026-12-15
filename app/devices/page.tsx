@@ -26,8 +26,7 @@ export default function DevicesPage() {
 
   const filtered = filter === 'all' ? devices : devices.filter(d => d.status === filter);
 
-  const online = devices.filter(d => ['success', 'warning', 'info'].includes(d.status)).length;
-  const offlineCount = devices.filter(d => d.status === 'offline').length;
+    { key: 'success' as const, label: 'В норме', count: devices.filter(d => d.status === 'success').length },
 
   const filters = [
     { key: 'all' as const, label: 'Все', count: devices.length },
@@ -118,7 +117,7 @@ export default function DevicesPage() {
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">Оборудование</h1>
             <p className="text-xs text-[var(--text-dim)] mt-0.5">
-              {devices.length} в конфигурации · {devices.filter(d => d.status === 'success').length} подключено
+              {devices.length} в конфигурации · {devices.filter(d => d.status !== 'offline').length} подключено
             </p>
           </div>
           <div className="flex items-center gap-3">

@@ -203,7 +203,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     : '—';
 
   const totalDevices = devices.length;
-  const connectedDevices = devices.filter(d => d.status === 'success').length;
+  const connectedDevices = devices.filter(d => d.status !== 'offline').length;
   const hasErrors = devices.some(d => d.status === 'error');
   const hasWarnings = devices.some(d => d.status === 'warning');
   const systemStatus: 'ok' | 'warning' | 'error' = hasErrors ? 'error' : hasWarnings ? 'warning' : 'ok';
